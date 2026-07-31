@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Número aleatorio</title>
+<style>
+  body{
+    font-family:'Poppins';
+    text-align: center;
+    margin-top: 100px;
+    background-color:#660708;
+    color:#f5f3f4;
+  }
+  #numero{
+    font-size: 60px;
+    font-weight: bold;
+    font-family:'Poppins';
+    color:#f5f3f4;
+  }
+</style>
+</head>
+<body>
+
+<h1>Número aleatorio (1 - 5)</h1>
+<div id="numero">0</div>
+
+<script>
+let ultimoNumero = null;
+
+function generarNumero() {
+  let numero;
+  do {
+    numero = Math.floor(Math.random() * 5) + 1;
+  } while (numero === ultimoNumero);
+
+  ultimoNumero = numero;
+  document.getElementById("numero").textContent = numero;
+}
+
+setInterval(generarNumero, 2000);
+generarNumero();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Audio</title>
+
+<style>
+body{
+    font-family: Poppins, sans-serif;
+    max-width: 800px;
+    margin: 30px auto;
+    text-align: center;
+    padding: 20px;
+}
+
+h1{
+    margin-bottom: 25px;
+}
+
+.parametros{
+    margin: 20px 0;
+}
+
+input[type="number"]{
+    width: 90px;
+    padding: 5px;
+    margin: 5px;
+}
+
+button{
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#resultado{
+    margin-top: 20px;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.correcto{
+    color: green;
+}
+
+.incorrecto{
+    color: red;
+}
+
+.contadores{
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.correctos{
+    color: green;
+}
+
+.incorrectos{
+    color: red;
+}
+
+#tiempoActual{
+    margin-top: 20px;
+    font-size: 18px;
+}
+
+#resultadoFinal{
+    margin-top: 40px;
+}
+
+#resultadoFinal h2{
+    color: #333;
+}
+
+#resultadoFinal h1{
+    color: green;
+    font-size: 48px;
+}
+</style>
+</head>
+<body>
+
+<h1>Entrenamiento Auditivo: Modo Lidio</h1>
+
+<input type="file" id="audioFile" accept="audio/*">
+
+<div class="parametros">
+
+    <label>
+        A:
+        <input type="number" id="inicio" step="0.01" value="5">
+    </label>
+
+    <label>
+        B:
+        <input type="number" id="fin" step="0.01" value="10">
+    </label>
+
+    <label>
+        MAX_CORRECTOS:
+        <input type="number" id="maxCorrectos" min="0" value="0">
+    </label>
+
+</div>
+
+<div>
+    <button id="btnReproducir">REPRODUCIR</button>
+    <button id="btnParar">PARAR</button>
+    <button id="btnComprobar">COMPROBAR</button>
+</div>
+
+<div id="tiempoActual">
+    Tiempo actual: 0.00 s
+</div>
+
+<div class="contadores">
+    <div class="correctos">
+        Correctos:
+        <span id="contadorCorrectos">0</span>
+    </div>
+
+    <div class="incorrectos">
+        Incorrectos:
+        <span id="contadorIncorrectos">0</span>
+    </div>
+</div>
+
+<div id="resultado"></div>
+
+<div id="resultadoFinal"></div>
+
+<audio id="audio"></audio>
+
+<script>
+
+const audio = document.getElementById("audio");
+const inputAudio = document.getElementById("audioFile");
+
+const btnReproducir = document.getElementById("btnReproducir");
+const btnParar = document.getElementById("btnParar");
+const btnComprobar = document.getElementById("btnComprobar");
+
+const resultado = document.getElementById("resultado");
+const resultadoFinal = document.getElementById("resultadoFinal");
+
+const contadorCorrectosEl =
+    document.getElementById("contadorCorrectos");
+
+const contadorIncorrectosEl =
+    document.getElementById("contadorIncorrectos");
+
+const tiempoActual =
+    document.getElementById("tiempoActual");
+
+let correctos = 0;
+let incorrectos = 0;
+
+// Cargar audio
+inputAudio.addEventListener("change", function(){
+
+    const archivo = this.files[0];
+
+    if(archivo){
+        audio.src = URL.createObjectURL(archivo);
+
+        resultado.textContent = "";
+        resultadoFinal.innerHTML = "";
+
+        tiempoActual.textContent =
+            "Tiempo actual: 0.00 s";
+    }
+});
+
+// Reproducir
+btnReproducir.addEventListener("click", function(){
+
+    if(!audio.src){
+        alert("Seleccione primero un archivo de audio.");
+        return;
+    }
+
+    audio.play();
+});
+
+// Parar
+btnParar.addEventListener("click", function(){
+
+    audio.pause();
+    audio.currentTime = 0;
+
+    tiempoActual.textContent =
+        "Tiempo actual: 0.00 s";
+
+    const maxCorrectos =
+        parseInt(document.getElementById("maxCorrectos").value) || 0;
+
+    resultadoFinal.innerHTML =
+        "<h2>TEST FINALIZADO</h2>";
+
+//SUSTITUIR maxCorrectos POR EL NÚMERO DE SEGMENTOS CORRECTOS
+    if(correctos === 1){
+        resultadoFinal.innerHTML +=
+            "<h1>¡Has acertado todos!</h1>";
+    }
+
+});
+
+// Actualizar tiempo mostrado
+audio.addEventListener("timeupdate", function(){
+
+    tiempoActual.textContent =
+        "Tiempo actual: " +
+        audio.currentTime.toFixed(2) +
+        " s";
+
+});
+
+// Comprobar
+btnComprobar.addEventListener("click", function(){
+
+    const A =
+        parseFloat(document.getElementById("inicio").value);
+
+    const B =
+        parseFloat(document.getElementById("fin").value);
+
+    const tiempo = audio.currentTime;
+
+//AQUI SE COMPRUEBAN LOS SEGMENTOS DEL AUDIO QUE SON CORRECTOS
+    if(tiempo >= 2 && tiempo <= 5){
+
+        correctos++;
+
+        contadorCorrectosEl.textContent =
+            correctos;
+
+        //resultado.textContent =
+            //"CORRECTO";
+
+        resultado.className =
+            "correcto";
+
+    }else{
+
+        incorrectos++;
+
+        contadorIncorrectosEl.textContent =
+            incorrectos;
+
+        //resultado.textContent =
+            //"INCORRECTO";
+
+        resultado.className =
+            "incorrecto";
+    }
+
+});
+
+</script>
+
+</body>
+</html>

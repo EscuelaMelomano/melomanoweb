@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Generador Aleatorio</title>
+  <style>
+    body {
+      font-family:'Poppins';
+      text-align: center;
+    margin-top: 100px;
+    background-color:#660708;
+    color:#f5f3f4;
+    }
+    .resultado {
+      font-size: 24px;
+      margin: 20px 0;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+font-family:'Poppins';
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Generador de modos aleatorio</h1>
+
+  <div class="resultado" id="letra"></div>
+
+
+  <button onclick="generar()">Generar</button>
+
+  <script>
+    function generar() {
+      const letras = ["A", "B", "C", "D", "E", "F", "G"];
+      const modos = ["Jónico", "Dórico", "Frigio", "Lidio", "Mixolidio", "Eólico"];
+
+      const letraAleatoria = letras[Math.floor(Math.random() * letras.length)];
+      const modoAleatorio = modos[Math.floor(Math.random() * modos.length)];
+
+      document.getElementById("letra").textContent = letraAleatoria + " " + modoAleatorio;
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Generador Aleatorio</title>
+  <style>
+    body {
+      font-family:'Poppins';
+      text-align: center;
+    margin-top: 100px;
+    background-color:#660708;
+    color:#f5f3f4;
+    }
+    .resultado {
+      font-size: 24px;
+      margin: 20px 0;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+font-family:'Poppins';
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Generador de intervalos aleatorio</h1>
+
+  <div class="resultado" id="intervalos"></div>
+
+
+  <button onclick="generar()">Generar</button>
+
+  <script>
+    function generar() {
+      const intervalos = ["2da Mayor", "3ra Mayor", "4ta Justa", "5ta Justa", "6ta Mayor", "7ma Mayor"];
+
+      const intervaloAleatorio = intervalos[Math.floor(Math.random() * intervalos.length)];
+
+      document.getElementById("intervalos").textContent = intervaloAleatorio;
+    }
+  </script>
+
+</body>
+</html>

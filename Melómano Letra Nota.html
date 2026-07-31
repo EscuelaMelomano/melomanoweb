@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Entrenador</title>
+<style>body{font-family:Arial;text-align:center;background:#eef}#n{font-size:90px;margin:20px}button{font-size:22px;margin:5px;padding:10px 18px}</style>
+<body><label><input type=radio name=m value=notas checked>Mostrar notas</label>
+<label><input type=radio name=m value=letras>Mostrar letras</label>
+<input id=s type=number value=3 min=1 style="width:55px"> s
+<button onclick="start()">Iniciar</button>
+<div id=n>-</div><div id=msg></div><div id=b></div>
+<p>✔ <span id=ok>0</span> ✘ <span id=bad>0</span></p>
+<script>
+const notas=["Do","Re","Mi","Fa","Sol","La","Si"], letras=["C","D","E","F","G","A","B"];
+const nl={Do:"C",Re:"D",Mi:"E",Fa:"F",Sol:"G",La:"A",Si:"B"}, ln={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"};
+let modo="notas",act="",prev="",resp=true,t=null,ok=0,bad=0;
+const $=id=>document.getElementById(id);
+function save(){localStorage.m=modo;localStorage.s=$("s").value}
+function load(){modo=localStorage.m||"notas";document.querySelector('input[value='+modo+']').checked=true;$("s").value=localStorage.s||3}
+function mkBtns(){b.innerHTML="";(modo=="notas"?letras:notas).forEach(x=>{let bt=document.createElement("button");bt.textContent=x;bt.onclick=()=>evalua(x);b.appendChild(bt);});}
+function upd(){$("ok").textContent=ok;$("bad").textContent=bad}
+function timer(){clearTimeout(t);t=setTimeout(()=>{if(!resp){bad++;upd();$("msg").textContent="Tiempo agotado";}$("msg").style.color="red";next();},(+$("s").value||3)*1000)}
+function next(){resp=false;do{act=(modo=="notas"?notas:letras)[Math.floor(Math.random()*7)]}while(act==prev);prev=act;$("n").textContent=act;timer();save();}
+function evalua(r){if(resp)return;resp=true;const c=modo=="notas"?nl[act]:ln[act];if(r===c){ok++;$("msg").textContent="✔ Correcto";$("msg").style.color="green";}else{bad++;$("msg").textContent="✘ Era "+c;$("msg").style.color="red";}upd();clearTimeout(t);setTimeout(next,120);}
+function start(){modo=document.querySelector("input[name=m]:checked").value;mkBtns();save();next();}
+document.addEventListener("keydown",e=>{if(modo!="notas"||resp)return;let k=e.key.toUpperCase();if(letras.includes(k))evalua(k);});
+load();mkBtns();
+</script></body></html>
