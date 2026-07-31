@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Modos — Entrenamiento Auditivo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
+
+<style>
+:root{
+    --bg: #0D1013;
+    --surface: #660708;
+    --surface-alt: #520507;
+    --accent: #971317;
+    --accent-hover: #B21A1F;
+    --text: #F5F3F4;
+    --text-dim: rgba(245,243,244,.65);
+    --border: rgba(245,243,244,.14);
+    --correct: #4ADE80;
+    --incorrect: #FF4D4D;
+    --radius: 12px;
+}
+
+*{ box-sizing: border-box; }
+
+body{
+    font-family: "Poppins", sans-serif;
+    background:
+        radial-gradient(1200px 600px at 70% -10%, rgba(151,19,23,.28), transparent 60%),
+        var(--bg);
+    color: var(--text);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 48px;
+}
+
+header{ text-align: center; margin-bottom: 24px; }
+h1{ margin: 0 0 6px; font-size: 28px; font-weight: 700; letter-spacing: .5px; }
+.sub{ margin: 0; color: var(--text-dim); font-size: 14px; }
+
+.card{
+    width: 100%;
+    max-width: 720px;
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-alt) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 50px rgba(0,0,0,.55);
+    padding: 24px 24px 28px;
+}
+
+/* ---------- Configuración del profesor ---------- */
+.config{
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    background: rgba(13,16,19,.35);
+}
+.config summary{
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-dim);
+    user-select: none;
+}
+.config[open] summary{ margin-bottom: 14px; color: var(--text); }
+
+.config-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.config label{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+.config input[type="number"],
+.config select{
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    width: 100%;
+}
+.chk{ flex-direction: row !important; align-items: center; gap: 8px !important; }
+.chk input{ accent-color: var(--accent); width: 16px; height: 16px; }
+
+fieldset{
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px 14px 12px;
+    margin: 0;
+}
+legend{ font-size: 12px; color: var(--text-dim); padding: 0 6px; }
+.modos-pool{ display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.modos-pool label{
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text);
+}
+.modos-pool input{ accent-color: var(--accent); }
+
+/* ---------- Botones ---------- */
+.btn{
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: .4px;
+    color: var(--text);
+    background: var(--accent);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 12px 26px;
+    cursor: pointer;
+    transition: background .15s ease, transform .05s ease, opacity .15s ease;
+}
+.btn:hover:not(:disabled){ background: var(--accent-hover); }
+.btn:active:not(:disabled){ transform: scale(.97); }
+.btn:disabled{ opacity: .35; cursor: not-allowed; }
+
+.btn.ghost{
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text-dim);
+}
+.btn.ghost:hover:not(:disabled){
+    background: rgba(245,243,244,.08);
+    color: var(--text);
+}
+
+.btn.big{ font-size: 17px; padding: 14px 32px; }
+
+#btnNueva{ width: 100%; margin-bottom: 6px; }
+
+.controles{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 18px 0 6px;
+}
+
+#btnComprobar{
+    background: transparent;
+    border: 2px solid var(--accent);
+}
+#btnComprobar:hover:not(:disabled){ background: rgba(151,19,23,.25); }
+
+/* ---------- Progreso de la ronda ---------- */
+.info-ronda{ text-align: center; margin: 10px 0 4px; }
+.dots{
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.dot{
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(245,243,244,.15);
+    border: 1px solid var(--border);
+    transition: all .2s ease;
+}
+.dot.activo{
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transform: scale(1.25);
+}
+.dot.ok{ background: var(--correct); border-color: var(--correct); }
+.dot.bad{ background: var(--incorrect); border-color: var(--incorrect); }
+.dot.miss{ background: transparent; border-color: var(--incorrect); }
+
+.tiempo{
+    color: var(--text-dim);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Feedback ---------- */
+.feedback{
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    min-height: 34px;
+    margin: 8px 0 0;
+}
+.feedback.correcto{ color: var(--correct); }
+.feedback.incorrecto{ color: var(--incorrect); }
+
+/* ---------- Contadores ---------- */
+.contadores{
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-top: 14px;
+    font-size: 16px;
+}
+.stat{ color: var(--text-dim); }
+.stat span{
+    display: block;
+    font-size: 34px;
+    font-weight: 700;
+    text-align: center;
+}
+.stat.ok span{ color: var(--correct); }
+.stat.bad span{ color: var(--incorrect); }
+
+/* ---------- Resumen final ---------- */
+.resumen{
+    margin-top: 24px;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    text-align: center;
+}
+.resumen h2{ margin: 0 0 4px; font-size: 20px; }
+.resumen .score{
+    font-size: 40px;
+    font-weight: 700;
+    margin: 6px 0 2px;
+    color: var(--accent);
+    filter: brightness(1.9);
+}
+.resumen .perfecto{
+    color: var(--correct);
+    font-size: 24px;
+    font-weight: 700;
+    margin: 6px 0;
+}
+.resumen table{
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 13px;
+}
+.resumen th, .resumen td{
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+.resumen th{ color: var(--text-dim); font-weight: 600; }
+td.ok{ color: var(--correct); font-weight: 600; }
+td.bad{ color: var(--incorrect); font-weight: 600; }
+td.miss{ color: var(--text-dim); }
+
+.oculto{ display: none !important; }
+
+footer{
+    margin-top: 26px;
+    color: var(--text-dim);
+    font-size: 12px;
+}
+
+@media (max-width: 520px){
+    .contadores{ gap: 28px; }
+    .btn{ padding: 12px 20px; font-size: 14px; }
+    h1{ font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Entrenamiento Auditivo — Modos</h1>
+    <p class="sub">Escucha la secuencia y pulsa el botón cuando suene el modo objetivo</p>
+</header>
+
+<main class="card">
+
+    <details class="config">
+        <summary>Configuración del profesor</summary>
+
+        <div class="config-grid">
+            <label>
+                Modo objetivo
+                <select id="selObjetivo"></select>
+            </label>
+            <label>
+                Nº de segmentos
+                <input type="number" id="numSegmentos" min="4" max="16" value="8">
+            </label>
+            <label>
+                Duración por segmento (s)
+                <input type="number" id="durSegmento" min="2" max="8" step="0.5" value="4">
+            </label>
+            <label class="chk">
+                <input type="checkbox" id="chkDrone" checked>
+                Bajo pedal (drone)
+            </label>
+        </div>
+
+        <fieldset>
+            <legend>Modos distractores en la ronda</legend>
+            <div class="modos-pool" id="poolModos"></div>
+        </fieldset>
+    </details>
+
+    <button id="btnNueva" class="btn big">NUEVA RONDA</button>
+
+    <div id="infoRonda" class="info-ronda oculto">
+        <div id="dots" class="dots"></div>
+        <div id="tiempo" class="tiempo">0.0 s</div>
+    </div>
+
+    <div class="controles">
+        <button id="btnReproducir" class="btn" disabled>REPRODUCIR</button>
+        <button id="btnParar" class="btn ghost" disabled>PARAR</button>
+        <button id="btnComprobar" class="btn big" disabled>¡ES <span id="lblObjetivo">LIDIO</span>!</button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="contadores">
+        <div class="stat ok">Correctos<span id="cOk">0</span></div>
+        <div class="stat bad">Incorrectos<span id="cBad">0</span></div>
+    </div>
+
+    <section id="resumen" class="resumen oculto"></section>
+
+</main>
+
+<footer>Escuela Melómano · Test de identificación modal</footer>
+
+<script>
+"use strict";
+
+/* ================= Datos musicales ================= */
+
+// Cada modo se define con semitonos desde la tónica:
+// chordA = acorde tónico del modo; chordB = acorde de color que expone
+// la nota característica; char = nota que define el color del modo.
+const MODOS = {
+    lidio:     { nombre: "Lidio",     chordA: [0,4,7,11], chordB: [2,6,9],    char: 6  },
+    dorico:    { nombre: "Dórico",    chordA: [0,3,7,10], chordB: [5,9,12],   char: 9  },
+    frigio:    { nombre: "Frigio",    chordA: [0,3,7,10], chordB: [1,5,8],    char: 1  },
+    jonico:    { nombre: "Jónico",    chordA: [0,4,7,11], chordB: [5,9,12],   char: 5  },
+    mixolidio: { nombre: "Mixolidio", chordA: [0,4,7,10], chordB: [10,14,17], char: 10 },
+    eolico:    { nombre: "Eólico",    chordA: [0,3,7,10], chordB: [8,12,15],  char: 8  },
+    locrio:    { nombre: "Locrio",    chordA: [0,3,6,10], chordB: [1,5,8],    char: 1  },
+};
+
+const SEMIS = {
+    "C":0, "C#":1, "D":2, "D#":3, "E":4, "F":5,
+    "F#":6, "G":7, "G#":8, "A":9, "A#":10, "B":11
+};
+const NOMBRES_PC = Object.keys(SEMIS);
+const NOMBRES_ES = {
+    "C":"Do", "C#":"Do#", "D":"Re", "D#":"Re#", "E":"Mi",
+    "F":"Fa", "F#":"Fa#", "G":"Sol", "G#":"Sol#",
+    "A":"La", "A#":"La#", "B":"Si"
+};
+
+// Convierte (tónica + desplazamiento en semitonos) a nota para Tone.js, p.ej. "F#4"
+function nota(tonica, semitonos, octava){
+    const midi = 12 * (octava + 1) + SEMIS[tonica] + semitonos;
+    return NOMBRES_PC[midi % 12] + (Math.floor(midi / 12) - 1);
+}
+
+/* ================= Referencias DOM ================= */
+
+const selObjetivo   = document.getElementById("selObjetivo");
+const numSegmentos  = document.getElementById("numSegmentos");
+const durSegmento   = document.getElementById("durSegmento");
+const chkDrone      = document.getElementById("chkDrone");
+const poolModosEl   = document.getElementById("poolModos");
+
+const btnNueva      = document.getElementById("btnNueva");
+const btnReproducir = document.getElementById("btnReproducir");
+const btnParar      = document.getElementById("btnParar");
+const btnComprobar  = document.getElementById("btnComprobar");
+const lblObjetivo   = document.getElementById("lblObjetivo");
+
+const infoRonda = document.getElementById("infoRonda");
+const dotsEl    = document.getElementById("dots");
+const tiempoEl  = document.getElementById("tiempo");
+const feedback  = document.getElementById("feedback");
+const cOk       = document.getElementById("cOk");
+const cBad      = document.getElementById("cBad");
+const resumen   = document.getElementById("resumen");
+
+/* ================= Estado ================= */
+
+let ronda = null;      // { tonica, objetivo, dur, segmentos:[{modo}] }
+let intentos = [];     // true si el segmento ya fue respondido
+let correctos = 0;
+let incorrectos = 0;
+let sonando = false;
+let finalizado = true;
+let rafId = null;
+
+/* ================= Motor de audio ================= */
+
+let pad, lead, drone;
+
+function crearInstrumentos(){
+    if(pad) return;
+
+    const reverb = new Tone.Reverb({ decay: 2.5, wet: 0.22 }).toDestination();
+
+    pad = new Tone.PolySynth(Tone.Synth, {
+        volume: -12,
+        oscillator: { type: "triangle" },
+        envelope: { attack: 0.35, decay: 0.4, sustain: 0.55, release: 1.2 },
+    }).connect(reverb);
+
+    lead = new Tone.Synth({
+        volume: -10,
+        oscillator: { type: "triangle" },
+        envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.4 },
+    }).connect(reverb);
+
+    drone = new Tone.PolySynth(Tone.Synth, {
+        volume: -15,
+        oscillator: { type: "sine" },
+        envelope: { attack: 0.8, decay: 0.2, sustain: 0.9, release: 1.5 },
+    }).toDestination();
+}
+
+/* ================= Utilidades ================= */
+
+function aleatorio(n){ return Math.floor(Math.random() * n); }
+
+function barajar(arr){
+    for(let i = arr.length - 1; i > 0; i--){
+        const j = aleatorio(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function limitar(valor, min, max){
+    return Math.min(max, Math.max(min, valor));
+}
+
+/* ================= Configuración ================= */
+
+function inicializarConfig(){
+    for(const key in MODOS){
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = MODOS[key].nombre;
+        selObjetivo.appendChild(opt);
+    }
+    selObjetivo.value = "lidio";
+
+    for(const key in MODOS){
+        const label = document.createElement("label");
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.value = key;
+        chk.checked = true;
+        label.appendChild(chk);
+        label.appendChild(document.createTextNode(MODOS[key].nombre));
+        poolModosEl.appendChild(label);
+    }
+
+    selObjetivo.addEventListener("change", function(){
+        lblObjetivo.textContent =
+            MODOS[selObjetivo.value].nombre.toUpperCase();
+    });
+}
+
+/* ================= Generación de ronda ================= */
+
+function generarRonda(){
+    const nSeg = limitar(parseInt(numSegmentos.value, 10) || 8, 4, 16);
+    const dur  = limitar(parseFloat(durSegmento.value) || 4, 2, 8);
+    const objetivo = selObjetivo.value;
+
+    // Pool de distractores (sin el objetivo); si no hay marcados, se usan todos.
+    let pool = [];
+    poolModosEl.querySelectorAll("input:checked").forEach(function(chk){
+        if(chk.value !== objetivo) pool.push(chk.value);
+    });
+    if(pool.length === 0){
+        pool = Object.keys(MODOS).filter(function(k){ return k !== objetivo; });
+    }
+
+    const tonica = NOMBRES_PC[aleatorio(12)];
+
+    // Apariciones garantizadas del objetivo: entre 2 y ~1/3 de la ronda.
+    const maxK = Math.max(2, Math.round(nSeg / 3));
+    const k = 2 + aleatorio(maxK - 1);
+
+    const modos = [];
+    for(let i = 0; i < k; i++) modos.push(objetivo);
+    while(modos.length < nSeg) modos.push(pool[aleatorio(pool.length)]);
+    barajar(modos);
+
+    // Evitar el mismo modo en segmentos consecutivos (mejor discriminación).
+    for(let pase = 0; pase < 5; pase++){
+        let limpio = true;
+        for(let i = 1; i < modos.length; i++){
+            if(modos[i] === modos[i - 1]){
+                limpio = false;
+                const j = aleatorio(modos.length);
+                [modos[i], modos[j]] = [modos[j], modos[i]];
+            }
+        }
+        if(limpio) break;
+    }
+
+    ronda = {
+        tonica: tonica,
+        objetivo: objetivo,
+        dur: dur,
+        segmentos: modos.map(function(modo){ return { modo: modo }; }),
+    };
+}
+
+/* ================= Programación en el Transport ================= */
+
+function programarRonda(){
+    Tone.Transport.cancel();
+    Tone.Transport.seconds = 0;
+
+    const dur = ronda.dur;
+
+    ronda.segmentos.forEach(function(seg, i){
+        const t0 = i * dur;
+        const m = MODOS[seg.modo];
+        const pc = ronda.tonica;
+
+        Tone.Transport.scheduleOnce(function(time){
+
+            // Bajo pedal: tónica en dos octavas graves
+            if(chkDrone.checked){
+                drone.triggerAttackRelease(
+                    [nota(pc, 0, 2), nota(pc, 0, 3)],
+                    dur * 0.95, time);
+            }
+
+            // Vamp armónico: acorde tónico → acorde de color
+            pad.triggerAttackRelease(
+                m.chordA.map(function(s){ return nota(pc, s, 3); }),
+                dur * 0.42, time);
+            pad.triggerAttackRelease(
+                m.chordB.map(function(s){ return nota(pc, s, 3); }),
+                dur * 0.42, time + dur * 0.5);
+
+            // Motivo melódico que enfatiza la nota característica
+            const motivo = [0, m.char, 7, m.char, 12, m.char];
+            const paso = (dur - 0.5) / motivo.length;
+            motivo.forEach(function(s, j){
+                lead.triggerAttackRelease(
+                    nota(pc, s, 4),
+                    Math.min(0.3, paso * 0.85),
+                    time + 0.25 + j * paso);
+            });
+
+            // Sincronizar la UI con el audio
+            Tone.Draw.schedule(function(){ marcarSegmento(i); }, time);
+        }, t0);
+    });
+
+    // Fin automático de la ronda
+    Tone.Transport.scheduleOnce(function(time){
+        Tone.Draw.schedule(function(){ finalizarRonda(); }, time);
+    }, ronda.segmentos.length * dur + 0.15);
+}
+
+/* ================= UI: progreso ================= */
+
+function construirDots(){
+    dotsEl.innerHTML = "";
+    ronda.segmentos.forEach(function(){
+        const d = document.createElement("div");
+        d.className = "dot";
+        dotsEl.appendChild(d);
+    });
+}
+
+function marcarSegmento(i){
+    dotsEl.querySelectorAll(".dot").forEach(function(d, j){
+        d.classList.toggle("activo", j === i);
+    });
+}
+
+function pintarReloj(){
+    if(!sonando) return;
+    tiempoEl.textContent = Tone.Transport.seconds.toFixed(1) + " s";
+    rafId = requestAnimationFrame(pintarReloj);
+}
+
+/* ================= Acciones ================= */
+
+async function nuevaRonda(){
+    await Tone.start();   // desbloquear el AudioContext (gesto del usuario)
+    crearInstrumentos();
+
+    Tone.Transport.stop();
+    Tone.Transport.cancel();
+    pad.releaseAll();
+    if(rafId) cancelAnimationFrame(rafId);
+
+    generarRonda();
+    programarRonda();
+
+    intentos = ronda.segmentos.map(function(){ return false; });
+    correctos = 0;
+    incorrectos = 0;
+    sonando = false;
+    finalizado = false;
+
+    cOk.textContent = "0";
+    cBad.textContent = "0";
+    feedback.textContent = "";
+    feedback.className = "feedback";
+    resumen.classList.add("oculto");
+    resumen.innerHTML = "";
+    infoRonda.classList.remove("oculto");
+    tiempoEl.textContent = "0.0 s";
+
+    construirDots();
+
+    btnReproducir.disabled = false;
+    btnParar.disabled = true;
+    btnComprobar.disabled = true;
+}
+
+function reproducir(){
+    if(!ronda || finalizado || sonando) return;
+
+    sonando = true;
+    Tone.Transport.start();
+    pintarReloj();
+
+    btnReproducir.disabled = true;
+    btnParar.disabled = false;
+    btnComprobar.disabled = false;
+}
+
+function comprobar(){
+    if(!sonando || finalizado || !ronda) return;
+
+    const idx = Math.floor(Tone.Transport.seconds / ronda.dur);
+    if(idx < 0 || idx >= ronda.segmentos.length) return;
+
+    const dot = dotsEl.children[idx];
+
+    // Un solo intento por segmento (anti-repetición)
+    if(intentos[idx]){
+        feedback.textContent = "Ese segmento ya fue respondido";
+        feedback.className = "feedback";
+        return;
+    }
+    intentos[idx] = true;
+
+    const seg = ronda.segmentos[idx];
+    const nombreSeg = MODOS[seg.modo].nombre;
+    const tonicaES = NOMBRES_ES[ronda.tonica];
+
+    if(seg.modo === ronda.objetivo){
+        correctos++;
+        cOk.textContent = correctos;
+        feedback.textContent =
+            "✓ CORRECTO — era " + nombreSeg + " (" + tonicaES + ")";
+        feedback.className = "feedback correcto";
+        dot.classList.add("ok");
+    }else{
+        incorrectos++;
+        cBad.textContent = incorrectos;
+        feedback.textContent =
+            "✗ INCORRECTO — era " + nombreSeg + " (" + tonicaES + ")";
+        feedback.className = "feedback incorrecto";
+        dot.classList.add("bad");
+    }
+}
+
+function finalizarRonda(){
+    if(finalizado || !ronda) return;
+    finalizado = true;
+    sonando = false;
+
+    Tone.Transport.stop();
+    if(pad) pad.releaseAll();
+    if(rafId) cancelAnimationFrame(rafId);
+    tiempoEl.textContent = "0.0 s";
+    dotsEl.querySelectorAll(".dot").forEach(function(d){
+        d.classList.remove("activo");
+    });
+
+    btnReproducir.disabled = true;
+    btnParar.disabled = true;
+    btnComprobar.disabled = true;
+
+    const nombreObj = MODOS[ronda.objetivo].nombre;
+    const tonicaES = NOMBRES_ES[ronda.tonica];
+
+    // Segmentos objetivo no respondidos = "no identificados"
+    let sinResponder = 0;
+    ronda.segmentos.forEach(function(seg, i){
+        if(seg.modo === ronda.objetivo && !intentos[i]){
+            sinResponder++;
+            dotsEl.children[i].classList.add("miss");
+        }
+    });
+
+    const totalObjetivo = ronda.segmentos.filter(function(s){
+        return s.modo === ronda.objetivo;
+    }).length;
+
+    const pct = totalObjetivo > 0
+        ? Math.round(100 * correctos / totalObjetivo)
+        : 0;
+
+    let html = "<h2>TEST FINALIZADO</h2>";
+    html += "<div class='score'>" + pct + "%</div>";
+    html += "<div>Identificaste " + correctos + " de " + totalObjetivo +
+            " fragmentos en " + nombreObj +
+            " · " + incorrectos + " falsas alarmas · " +
+            sinResponder + " sin identificar</div>";
+
+    if(correctos === totalObjetivo && incorrectos === 0){
+        html += "<div class='perfecto'>¡PERFECTO!</div>";
+    }
+
+    html += "<table><tr><th>Seg</th><th>Modo real</th><th>Resultado</th></tr>";
+    ronda.segmentos.forEach(function(seg, i){
+        let resultado, clase;
+        if(!intentos[i]){
+            resultado = seg.modo === ronda.objetivo ? "No identificado" : "—";
+            clase = "miss";
+        }else if(seg.modo === ronda.objetivo){
+            resultado = "✓ Identificado";
+            clase = "ok";
+        }else{
+            resultado = "✗ Falsa alarma";
+            clase = "bad";
+        }
+        html += "<tr><td>" + (i + 1) + "</td><td>" +
+                tonicaES + " " + MODOS[seg.modo].nombre +
+                "</td><td class='" + clase + "'>" + resultado + "</td></tr>";
+    });
+    html += "</table>";
+
+    resumen.innerHTML = html;
+    resumen.classList.remove("oculto");
+}
+
+/* ================= Listeners ================= */
+
+btnNueva.addEventListener("click", nuevaRonda);
+btnReproducir.addEventListener("click", reproducir);
+btnParar.addEventListener("click", finalizarRonda);
+btnComprobar.addEventListener("click", comprobar);
+
+inicializarConfig();
+
+</script>
+
+</body>
+</html>
